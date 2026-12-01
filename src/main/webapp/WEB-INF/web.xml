@@ -13,29 +13,16 @@
     <!-- SPRING                                            -->
     <!-- ================================================= -->
 
-    <!--
-        Indica que la configuración de Spring se realiza
-        mediante clases Java con anotaciones y no mediante
-        un archivo XML de configuración.
-    -->
     <context-param>
         <param-name>contextClass</param-name>
         <param-value>org.springframework.web.context.support.AnnotationConfigWebApplicationContext</param-value>
     </context-param>
 
-    <!--
-        Clase Java que contiene la configuración
-        de Spring Security.
-    -->
     <context-param>
         <param-name>contextConfigLocation</param-name>
         <param-value>sv.edu.udb.clinica.config.SecurityConfig</param-value>
     </context-param>
 
-    <!--
-        Inicializa el contexto de Spring cuando
-        arranca la aplicación.
-    -->
     <listener>
         <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
     </listener>
@@ -45,19 +32,11 @@
     <!-- SPRING SECURITY                                   -->
     <!-- ================================================= -->
 
-    <!--
-        Conecta las peticiones recibidas por Tomcat
-        con Spring Security.
-    -->
     <filter>
         <filter-name>springSecurityFilterChain</filter-name>
         <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
     </filter>
 
-    <!--
-        Spring Security revisará todas las solicitudes,
-        incluyendo páginas JSF y la API REST.
-    -->
     <filter-mapping>
         <filter-name>springSecurityFilterChain</filter-name>
         <url-pattern>/*</url-pattern>
@@ -139,12 +118,18 @@
 
         <init-param>
 
-            <param-name>
-                jersey.config.server.provider.packages
-            </param-name>
+            <!--
+                Jersey utiliza ApiApplication para registrar
+                explícitamente los recursos REST.
+
+                Esto evita depender del escaneo automático
+                de paquetes.
+            -->
+
+            <param-name>javax.ws.rs.Application</param-name>
 
             <param-value>
-                sv.edu.udb.clinica.api,sv.edu.udb.clinica.controller
+                sv.edu.udb.clinica.api.ApiApplication
             </param-value>
 
         </init-param>
@@ -152,6 +137,7 @@
         <load-on-startup>1</load-on-startup>
 
     </servlet>
+
 
     <servlet-mapping>
 
@@ -169,7 +155,11 @@
     <!-- ================================================= -->
 
     <welcome-file-list>
-        <welcome-file>index.xhtml</welcome-file>
+
+        <welcome-file>
+            index.xhtml
+        </welcome-file>
+
     </welcome-file-list>
 
 
@@ -178,7 +168,12 @@
     <!-- ================================================= -->
 
     <session-config>
-        <session-timeout>30</session-timeout>
+
+        <session-timeout>
+            30
+        </session-timeout>
+
     </session-config>
+
 
 </web-app>
