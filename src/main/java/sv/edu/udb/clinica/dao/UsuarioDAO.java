@@ -17,18 +17,25 @@ public class UsuarioDAO {
         return emf;
     }
 
-    public Usuario validarCredenciales(String username, String password) {
+    public Usuario buscarPorNombreUsuario(String username) {
+
         EntityManager em = getEmf().createEntityManager();
+
         try {
-            return em.createNamedQuery("Usuario.login", Usuario.class)
-                     .setParameter("usuario", username)
-                     .setParameter("clave", password)
-                     .getSingleResult();
+            return em.createNamedQuery(
+                    "Usuario.buscarPorNombreUsuario",
+                    Usuario.class
+            )
+            .setParameter("usuario", username)
+            .getSingleResult();
+
         } catch (NoResultException e) {
             return null;
+
         } catch (Exception e) {
             e.printStackTrace();
             return null;
+
         } finally {
             if (em != null && em.isOpen()) {
                 em.close();
