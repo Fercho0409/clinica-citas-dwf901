@@ -16,6 +16,10 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
  * tradicionalmente: la clase lleva @Configuration y Spring la lee al
  * arrancar. El web.xml solo necesita saber su nombre.
  *
+ * Junto a esta clase se carga SecurityConfig, que aporta la
+ * autenticación y los permisos. Las dos están nombradas en el
+ * web.xml y Spring arma un solo contenedor con todo.
+ *
  * ===================================================================
  *  Qué hace cada anotación
  * ===================================================================
@@ -52,28 +56,35 @@ public class SpringConfig {
      * Fábrica de conexiones a la base de datos.
      *
      * Se usa LocalEntityManagerFactoryBean, que lee el persistence.xml
-     * tal como está y respeta la unidad "clinicaPU" con todas sus
-     * propiedades. Se eligió esta forma, y no declarar la conexión
-     * dentro de Spring, por dos razones:
+     * y respeta la unidad "clinicaPU". Se eligió esta forma, y no
+     * declarar la conexión dentro de Spring, para que la configuración
+     * de la base siga estando en un solo lugar: si mañana cambia el
+     * servidor, se toca un archivo y no dos.
      *
-     *   1. El persistence.xml es responsabilidad de otra tarea de esta
-     *      fase (sacar de ahí las credenciales). Al no reemplazarlo, los
-     *      dos trabajos avanzan sin pisarse.
+     * ===============================================================
+     *  Por qué hace falta la segunda línea
+     * ===============================================================
      *
-     *   2. La configuración de la base sigue estando en un solo lugar.
-     *      Si mañana cambia el servidor o la contraseña, se toca un
-     *      archivo, no dos.
+     * El persistence.xml ya no lleva la dirección de la base, el
+     * usuario ni la contraseña: se sacaron de ahí porque ese archivo
+     * se sube al repositorio y las credenciales no deben versionarse.
+     * Esa fue la deuda DT-07, resuelta en la tarea 3.
      *
-     * Esta fábrica reemplaza a la que creaba JPAUtil a mano. La
-     * diferencia es que Spring la construye una sola vez al arrancar,
-     * la cierra sola al apagar la aplicación y se la entrega a quien la
-     * pida, en lugar de que cada clase tenga que acordarse de pedirla y
-     * de cerrarla.
+     * Ahora esos datos los lee ConfiguracionBD, de un archivo externo
+     * o de variables de entorno, y hay que entregárselos a la fábrica
+     * en el momento de construirla. Si no se hace, Hibernate arranca
+     * pero no sabe a dónde conectarse y falla con el mensaje
+     * "The application must supply JDBC connections".
+     *
+     * Esta línea es, en concreto, el punto donde se encuentran las dos
+     * tareas: la configuración de Spring usa la carga de credenciales
+     * que hizo la tarea 3, en lugar de tener su propia copia.
      */
     @Bean
     public LocalEntityManagerFactoryBean entityManagerFactory() {
         LocalEntityManagerFactoryBean fabrica = new LocalEntityManagerFactoryBean();
         fabrica.setPersistenceUnitName("clinicaPU");
+        fabrica.setJpaPropertyMap(ConfiguracionBD.cargar().comoPropiedadesJpa());
         return fabrica;
     }
 

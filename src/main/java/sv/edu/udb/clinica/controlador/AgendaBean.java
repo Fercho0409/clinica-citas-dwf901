@@ -69,15 +69,11 @@ public class AgendaBean implements Serializable {
 
     @PostConstruct
     public void init() {
-        try {
-            medicos = medicoDAO.listarMedicos();
+        medicos = medicoDAO.listarMedicos();
 
-            if (!medicos.isEmpty()) {
-                idMedicoSeleccionado = medicos.get(0).getIdMedico();
-                buscar();
-            }
-        } catch (RuntimeException ex) {
-            error("No se pudieron cargar los médicos: " + ex.getMessage());
+        if (!medicos.isEmpty()) {
+            idMedicoSeleccionado = medicos.get(0).getIdMedico();
+            buscar();
         }
     }
 
@@ -88,9 +84,6 @@ public class AgendaBean implements Serializable {
         } catch (ServicioExcepcion ex) {
             agenda = new ArrayList<>();
             error(ex.getMessage());
-        } catch (RuntimeException ex) {
-            agenda = new ArrayList<>();
-            error("No se pudo cargar la agenda: " + ex.getMessage());
         }
     }
 

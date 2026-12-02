@@ -8,17 +8,19 @@
     <!--
         Configuración de JSF.
 
-        Hasta la Fase 3 este archivo no existía: JSF funcionaba con sus
-        valores por omisión y los Managed Beans se declaraban con
-        anotaciones. Se crea ahora por una sola razón.
+        Este archivo reúne dos cosas que se agregaron en la Fase 4 y que
+        no tienen relación entre sí. Conviven sin problema: JSF admite
+        los dos bloques y cada uno atiende algo distinto.
+    -->
 
+    <!--
         ============================================================
-         El puente entre JSF y Spring
+         1. El puente entre JSF y Spring   (tarea 1)
         ============================================================
 
         Las pantallas necesitan usar los componentes que administra
         Spring, pero JSF no los conoce: cuando una vista escribe
-        #{citaDAO}, JSF busca únicamente entre sus propios Managed
+        #{citaServicio}, JSF busca únicamente entre sus propios Managed
         Beans y no encuentra nada.
 
         El resolvedor que se registra abajo agrega un paso más a esa
@@ -27,8 +29,8 @@
 
         Gracias a eso, un Managed Bean puede declarar:
 
-            @ManagedProperty("#{citaDAO}")
-            private CitaDAO citaDAO;
+            @ManagedProperty("#{citaServicio}")
+            private CitaServicio citaServicio;
 
         y recibir el componente ya construido, con su conexión a la
         base puesta, en lugar de crearlo con "new". Eso es inyección de
@@ -43,5 +45,20 @@
     <application>
         <el-resolver>org.springframework.web.jsf.el.SpringBeanFacesELResolver</el-resolver>
     </application>
+
+    <!--
+        ============================================================
+         2. Manejo centralizado de errores   (tarea 3)
+        ============================================================
+
+        Toda excepción que escape de un Managed Bean pasa por
+        ManejadorExcepciones, que la registra y lleva a /error.xhtml,
+        en lugar de mostrarle al usuario el rastro de la excepción.
+
+        Los Managed Beans siguen declarándose con @ManagedBean.
+    -->
+    <factory>
+        <exception-handler-factory>sv.edu.udb.clinica.error.ManejadorExcepcionesFactory</exception-handler-factory>
+    </factory>
 
 </faces-config>

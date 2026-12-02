@@ -105,13 +105,9 @@ public class CitaBean implements Serializable {
 
     @PostConstruct
     public void init() {
-        try {
-            pacientes = pacienteDAO.listarPacientes();
-            medicos = medicoDAO.listarMedicos();
-            cargarCitas();
-        } catch (RuntimeException ex) {
-            error("No se pudieron cargar los datos: " + ex.getMessage());
-        }
+        pacientes = pacienteDAO.listarPacientes();
+        medicos = medicoDAO.listarMedicos();
+        cargarCitas();
     }
 
     private void cargarCitas() {
@@ -227,8 +223,6 @@ public class CitaBean implements Serializable {
             // Reglas de negocio y datos invalidos: el mensaje ya viene
             // redactado para mostrarse tal cual
             error(ex.getMessage());
-        } catch (RuntimeException ex) {
-            error("No se pudo guardar la cita: " + ex.getMessage());
         }
     }
 
@@ -259,8 +253,6 @@ public class CitaBean implements Serializable {
             filtrar();
         } catch (ServicioExcepcion ex) {
             error(ex.getMessage());
-        } catch (RuntimeException ex) {
-            error("No se pudo cancelar la cita: " + ex.getMessage());
         }
     }
 
@@ -272,8 +264,6 @@ public class CitaBean implements Serializable {
             filtrar();
         } catch (ServicioExcepcion ex) {
             error(ex.getMessage());
-        } catch (RuntimeException ex) {
-            error("No se pudo actualizar la cita: " + ex.getMessage());
         }
     }
 
@@ -285,8 +275,6 @@ public class CitaBean implements Serializable {
             filtrar();
         } catch (ServicioExcepcion ex) {
             error(ex.getMessage());
-        } catch (RuntimeException ex) {
-            error("No se pudo eliminar la cita: " + ex.getMessage());
         }
     }
 

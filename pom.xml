@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
     <modelVersion>4.0.0</modelVersion>
 
@@ -12,115 +14,228 @@
 
     <name>clinica-citas-dwf901</name>
 
+
+    <!-- ====================================================== -->
+    <!-- VERSIONES DEL PROYECTO                                -->
+    <!-- ====================================================== -->
+
     <properties>
+
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
         <maven.compiler.release>21</maven.compiler.release>
+
         <mojarra.version>2.2.20</mojarra.version>
+
         <primefaces.version>8.0</primefaces.version>
+
         <hibernate.version>5.6.15.Final</hibernate.version>
+        <!--
+            Spring Framework 5.3: es la ultima rama que usa javax.
+            Spring 6 y Spring Boot 3 exigen jakarta, incompatible con
+            Tomcat 9, con este JSF y con Hibernate 5.6. La 5.3.39
+            tiene soporte para Java 21.
+        -->
         <spring.version>5.3.39</spring.version>
+
+        <!--
+            Jersey 2.40:
+            mantiene javax.* y agrega soporte para JDK 21
+        -->
+        <jersey.version>2.40</jersey.version>
+
+        <!--
+            Spring Security 5:
+            compatible con Tomcat 9 / javax.servlet
+        -->
+        <spring.security.version>5.8.16</spring.security.version>
     </properties>
+
 
     <dependencies>
 
-        <!-- Anotaciones estandar de Java EE: PostConstruct en los Managed Beans -->
+
+        <!-- ================================================== -->
+        <!-- JAVA EE / SERVLET                                  -->
+        <!-- ================================================== -->
+
         <dependency>
+
             <groupId>javax.annotation</groupId>
+
             <artifactId>javax.annotation-api</artifactId>
+
             <version>1.3.2</version>
+
         </dependency>
 
-        <!-- API de Servlet. scope=provided porque la aporta Tomcat -->
+
         <dependency>
+
             <groupId>javax.servlet</groupId>
+
             <artifactId>javax.servlet-api</artifactId>
+
             <version>4.0.1</version>
+
             <scope>provided</scope>
+
         </dependency>
 
-        <!-- JSTL: lo necesitan Facelets y las vistas JSP que quedan de la Fase 1 -->
+
+        <!-- JSTL: etiquetas c: que usan las vistas Facelets -->
         <dependency>
+
             <groupId>javax.servlet</groupId>
+
             <artifactId>jstl</artifactId>
+
             <version>1.2</version>
+
         </dependency>
 
-        <!-- JSF 2.2 (Mojarra). Version javax, compatible con Tomcat 9 -->
-        <dependency>
-            <groupId>org.glassfish</groupId>
-            <artifactId>javax.faces</artifactId>
-            <version>${mojarra.version}</version>
-        </dependency>
 
-        <!-- PrimeFaces 12: componentes, AJAX y dialogos -->
-        <dependency>
-            <groupId>org.primefaces</groupId>
-            <artifactId>primefaces</artifactId>
-            <version>${primefaces.version}</version>
-        </dependency>
 
-        <!-- Driver JDBC de MySQL -->
-        <dependency>
-            <groupId>com.mysql</groupId>
-            <artifactId>mysql-connector-j</artifactId>
-            <version>8.4.0</version>
-        </dependency>
+        <!-- ================================================== -->
+        <!-- JSF / PRIMEFACES                                   -->
+        <!-- ================================================== -->
 
-        <!-- Hibernate como proveedor de JPA.
-             Version 5.6 porque usa javax.persistence (Hibernate 6 usa
-             jakarta.persistence y no es compatible con Tomcat 9) -->
-        <dependency>
-            <groupId>org.hibernate</groupId>
-            <artifactId>hibernate-core</artifactId>
-            <version>${hibernate.version}</version>
-        </dependency>
-
-        <!-- ========================================== -->
-        <!-- NUEVO: Dependencias de Jersey para la API REST -->
-        <!-- ========================================== -->
-
-        <!-- Jersey Container Servlet para manejar rutas REST -->
-        <dependency>
-            <groupId>org.glassfish.jersey.containers</groupId>
-            <artifactId>jersey-container-servlet</artifactId>
-            <version>2.35</version>
-        </dependency>
-
-        <!-- Soporte JSON con Jackson para serializar objetos a JSON automáticamente -->
-        <dependency>
-            <groupId>org.glassfish.jersey.media</groupId>
-            <artifactId>jersey-media-json-jackson</artifactId>
-            <version>2.35</version>
-        </dependency>
-
-        <!-- Inyección de dependencias HK2 (necesaria para el funcionamiento interno de Jersey) -->
-        <dependency>
-            <groupId>org.glassfish.jersey.inject</groupId>
-            <artifactId>jersey-hk2</artifactId>
-            <version>2.35</version>
-        </dependency>
-
-        <!-- ========================================== -->
-        <!-- Spring Framework (Fase 4)                  -->
-        <!-- ========================================== -->
         <!--
-             Rama 5.3: es la ultima que usa javax. Spring 6 y Spring Boot 3
-             exigen jakarta, incompatible con Tomcat 9, con este JSF y con
-             Hibernate 5.6. La 5.3.39 tiene soporte para Java 21.
+            Mojarra JSF 2.2.
 
-             Se declaran tres modulos, cada uno por un motivo distinto:
-
-               spring-context : el contenedor de componentes y la
-                                inyeccion de dependencias.
-               spring-orm     : el puente con JPA e Hibernate y el
-                                manejo de transacciones.
-               spring-web     : arranca el contexto dentro del servidor
-                                y conecta Spring con JSF.
-
-             Los demas (spring-core, spring-beans, spring-tx,
-             spring-jdbc, spring-aop, spring-expression) llegan solos
-             como dependencias de estos tres.
+            Se mantiene javax.* porque la aplicación
+            se despliega sobre Tomcat 9.
         -->
+
+        <dependency>
+
+            <groupId>org.glassfish</groupId>
+
+            <artifactId>javax.faces</artifactId>
+
+            <version>${mojarra.version}</version>
+
+        </dependency>
+
+
+        <dependency>
+
+            <groupId>org.primefaces</groupId>
+
+            <artifactId>primefaces</artifactId>
+
+            <version>${primefaces.version}</version>
+
+        </dependency>
+
+
+
+        <!-- ================================================== -->
+        <!-- BASE DE DATOS / JPA                                -->
+        <!-- ================================================== -->
+
+        <!-- Driver MySQL -->
+
+        <dependency>
+
+            <groupId>com.mysql</groupId>
+
+            <artifactId>mysql-connector-j</artifactId>
+
+            <version>8.4.0</version>
+
+        </dependency>
+
+
+        <!--
+            Hibernate 5.6.
+
+            Se conserva porque utiliza javax.persistence.
+        -->
+
+        <dependency>
+
+            <groupId>org.hibernate</groupId>
+
+            <artifactId>hibernate-core</artifactId>
+
+            <version>${hibernate.version}</version>
+
+        </dependency>
+
+
+
+        <!-- ================================================== -->
+        <!-- JERSEY / API REST                                  -->
+        <!-- ================================================== -->
+
+        <!--
+            Jersey 2.40.
+
+            Jersey 2.35 soportaba hasta JDK 17.
+            Jersey 2.40 incorpora soporte para JDK 21.
+        -->
+
+
+        <!-- Servlet Container -->
+
+        <dependency>
+
+            <groupId>org.glassfish.jersey.containers</groupId>
+
+            <artifactId>jersey-container-servlet</artifactId>
+
+            <version>${jersey.version}</version>
+
+        </dependency>
+
+
+        <!-- JSON / Jackson -->
+
+        <dependency>
+
+            <groupId>org.glassfish.jersey.media</groupId>
+
+            <artifactId>jersey-media-json-jackson</artifactId>
+
+            <version>${jersey.version}</version>
+
+        </dependency>
+
+
+        <!-- Inyección HK2 -->
+
+        <dependency>
+
+            <groupId>org.glassfish.jersey.inject</groupId>
+
+            <artifactId>jersey-hk2</artifactId>
+
+            <version>${jersey.version}</version>
+
+        </dependency>
+
+        <!-- ================================================== -->
+        <!-- SPRING FRAMEWORK                                   -->
+        <!-- TAREA 1 - ARQUITECTURA Y PERSISTENCIA              -->
+        <!-- ================================================== -->
+
+        <!--
+            Se declaran tres modulos, cada uno por un motivo distinto:
+
+              spring-context : el contenedor de componentes y la
+                               inyeccion de dependencias.
+              spring-orm     : el puente con JPA e Hibernate y el
+                               manejo de transacciones.
+              spring-web     : arranca el contexto dentro del servidor
+                               y conecta Spring con JSF.
+
+            Los demas (spring-core, spring-beans, spring-tx,
+            spring-jdbc, spring-aop, spring-expression) llegan solos
+            como dependencias de estos tres, y son tambien los que
+            Spring Security necesita por debajo.
+        -->
+
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-context</artifactId>
@@ -133,42 +248,131 @@
             <version>${spring.version}</version>
         </dependency>
 
-        <!-- Arranque del contexto dentro del servidor y puente con JSF -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-web</artifactId>
             <version>${spring.version}</version>
         </dependency>
 
+
+        <!-- ================================================== -->
+        <!-- SPRING SECURITY                                    -->
+        <!-- TAREA 2 - SEGURIDAD POR ROLES                      -->
+        <!-- ================================================== -->
+
+        <!-- Nucleo de Spring Security -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-core</artifactId>
+            <version>${spring.security.version}</version>
+        </dependency>
+
+        <!-- Seguridad HTTP -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-web</artifactId>
+            <version>${spring.security.version}</version>
+        </dependency>
+
+        <!-- Configuracion de Spring Security -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-config</artifactId>
+            <version>${spring.security.version}</version>
+        </dependency>
+
+        <!--
+            BCrypt.
+            Utilizado para almacenar y verificar las contrasenas
+            mediante hash.
+        -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+            <version>${spring.security.version}</version>
+        </dependency>
+
     </dependencies>
 
+
+
+    <!-- ====================================================== -->
+    <!-- BUILD                                                  -->
+    <!-- ====================================================== -->
+
     <build>
+
+
         <finalName>clinica-citas</finalName>
+
+
         <plugins>
+
+
+            <!-- ================================================= -->
+            <!-- GENERACION DEL WAR                                -->
+            <!-- ================================================= -->
+
             <plugin>
+
                 <groupId>org.apache.maven.plugins</groupId>
+
                 <artifactId>maven-war-plugin</artifactId>
+
                 <version>3.4.0</version>
+
+
                 <configuration>
-                    <!-- Estos JAR de CDI entran como dependencia de PrimeFaces
-                         pero Tomcat no administra CDI: si se empaquetan, JSF
-                         falla al arrancar buscando un contenedor que no existe -->
+
+                    <!--
+                        Tomcat no administra CDI como un
+                        servidor Java EE completo.
+
+                        Se excluyen estas dependencias para
+                        mantener compatibilidad con JSF 2.2.
+                    -->
+
                     <packagingExcludes>
+
                         WEB-INF/lib/cdi-api-*.jar,
                         WEB-INF/lib/javax.inject-*.jar,
                         WEB-INF/lib/jakarta.inject-*.jar
+
                     </packagingExcludes>
+
                 </configuration>
+
             </plugin>
+
+
+
+            <!-- ================================================= -->
+            <!-- COMPILADOR JAVA 21                                -->
+            <!-- ================================================= -->
+
             <plugin>
+
                 <groupId>org.apache.maven.plugins</groupId>
+
                 <artifactId>maven-compiler-plugin</artifactId>
+
                 <version>3.13.0</version>
+
+
                 <configuration>
+
                     <release>21</release>
+
                 </configuration>
+
+
             </plugin>
+
+
         </plugins>
+
+
     </build>
+
 
 </project>
