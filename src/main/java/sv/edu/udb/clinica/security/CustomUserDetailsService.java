@@ -8,7 +8,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import sv.edu.udb.clinica.dao.UsuarioDAO;
-import sv.edu.udb.clinica.entity.Usuario;
+import sv.edu.udb.clinica.modelo.Usuario;
 
 public class CustomUserDetailsService implements UserDetailsService {
 

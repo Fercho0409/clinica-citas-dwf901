@@ -76,6 +76,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
                 .antMatchers(
                     "/login.xhtml",
+                    "/error.xhtml",
                     "/javax.faces.resource/**",
                     "/resources/**"
                 )

@@ -77,6 +77,7 @@
         </dependency>
 
 
+        <!-- JSTL: etiquetas c: que usan las vistas Facelets -->
         <dependency>
 
             <groupId>javax.servlet</groupId>
