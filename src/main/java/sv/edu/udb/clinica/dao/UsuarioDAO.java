@@ -15,18 +15,19 @@ import sv.edu.udb.clinica.util.JPAUtil;
 public class UsuarioDAO {
 
     /**
-     * Devuelve el usuario activo con esas credenciales, o null si no coinciden.
+     * Devuelve el usuario activo con ese nombre de usuario, o null si no
+     * existe. Lo usa CustomUserDetailsService (Spring Security), que se
+     * encarga de comparar la contrasena con BCrypt.
      *
-     * Un fallo de la base (por ejemplo, MySQL apagado) ya no se convierte en
-     * null: se propaga, para que la pantalla no responda "usuario o contrasena
-     * incorrectos" cuando el problema en realidad es la conexion.
+     * Un fallo de la base (por ejemplo, MySQL apagado) no se convierte en
+     * null: se propaga, para no confundirlo con "usuario inexistente".
+     * Spring Security lo atiende como error de autenticacion.
      */
-    public Usuario validarCredenciales(String username, String password) {
+    public Usuario buscarPorNombreUsuario(String username) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            return em.createNamedQuery("Usuario.login", Usuario.class)
+            return em.createNamedQuery("Usuario.buscarPorNombreUsuario", Usuario.class)
                      .setParameter("usuario", username)
-                     .setParameter("clave", password)
                      .getSingleResult();
         } catch (NoResultException e) {
             return null;

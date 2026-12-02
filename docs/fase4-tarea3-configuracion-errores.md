@@ -10,7 +10,7 @@ Responsable: Gustavo Adolfo Navarro Martínez (Integrante 3)
 | DT-08 | `hibernate.hbm2ddl.auto` pasó de `update` a `validate`. `show_sql` quedó apagado por defecto (`db.mostrarSql=true` para activarlo). | `persistence.xml` |
 | — | Manejo centralizado de errores en las pantallas: `ExceptionHandler` de JSF, página `error.xhtml`, `<error-page>` en `web.xml` y clase `Mensajes` común para todos los Managed Beans. | `error/*`, `controlador/PaginaErrorBean.java`, `error.xhtml`, `faces-config.xml`, `web.xml` |
 | DT-03, DT-06, DT-12 | Eliminados `ConexionBD`, `MedicoServlet`, `PacienteServlet`, `PruebaConexionServlet`, `PruebaJPAServlet`, `index.jsp` y las vistas `.jsp` de la Fase 1. | — |
-| DT-10 | `LoginBean` pasó de `controller` a `controlador`. | `controlador/LoginBean.java` |
+| DT-10 | `LoginBean` pasó de `controller` a `controlador`. Al integrar con la tarea 2, `LoginBean` y `AuthorizationFilter` se eliminaron porque Spring Security los reemplaza. | — |
 | DT-11 | `Usuario` pasó de `entity` (y una carpeta que no correspondía) a `modelo`. | `modelo/Usuario.java` |
 | DT-14 | `UsuarioDAO` usa `JPAUtil` en lugar de su propia fábrica. Además, un fallo de la base ya no se confunde con "usuario o contraseña incorrectos". | `dao/UsuarioDAO.java` |
 
@@ -61,7 +61,8 @@ pantalla en blanco.
 - **Tarea 2 (Seguridad):** `/error.xhtml` debe quedar con acceso libre
   (`permitAll`), igual que el login, para que se vea cuando la sesión expiró. La
   página ya contempla el 403 ("Acceso no permitido"). `Usuario` ahora está en
-  `sv.edu.udb.clinica.modelo` y `LoginBean` en `sv.edu.udb.clinica.controlador`.
+  `sv.edu.udb.clinica.modelo`. *(Aplicado al integrar con la tarea 2: `/error.xhtml`
+  quedó en `permitAll` y `CustomUserDetailsService` importa `modelo.Usuario`.)*
 - **Tarea 5 (Despliegue):** en el servidor basta con definir `CLINICA_DB_URL`,
   `CLINICA_DB_USUARIO` y `CLINICA_DB_PASSWORD` (por ejemplo en `setenv.sh` de
   Tomcat). No hace falta `db.properties`.

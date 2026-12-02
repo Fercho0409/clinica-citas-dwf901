@@ -197,12 +197,13 @@ src/main/java/sv/edu/udb/clinica/
 │                   Entidades JPA
 ├── dao/            CitaDAO, EspecialidadDAO, MedicoDAO, PacienteDAO, UsuarioDAO
 │                   Acceso a datos con JPQL
-├── controlador/    AgendaBean, CitaBean, LoginBean, MedicoBean,
+├── controlador/    AgendaBean, CitaBean, MedicoBean,
 │                   PacienteBean, PaginaErrorBean          Managed Beans
 ├── config/         ConfiguracionBD    lee las credenciales fuera del código
+│                   SecurityConfig     reglas de Spring Security por rol
+├── security/       CustomUserDetailsService  carga usuarios desde MySQL
 ├── error/          ManejadorExcepciones(+Factory)  errores de las pantallas
 │                   Mensajes           mensajes comunes de los Managed Beans
-├── filter/         AuthorizationFilter    protege todas las rutas
 ├── validator/      DuiValidator, EmailValidator,
 │                   FechaNacimientoValidator, TelefonoValidator
 └── util/           JPAUtil                fábrica de EntityManager
@@ -346,10 +347,10 @@ su `@Path`.
 | `telefonoValidator` | Formato del número telefónico |
 | `fechaNacimientoValidator` | Fecha coherente, ni futura ni excesivamente antigua |
 
-**Control de acceso** — inicio de sesión con usuario y contraseña. El filtro
-`AuthorizationFilter` intercepta todas las peticiones y redirige al login cuando no
-hay sesión iniciada, de modo que una pantalla nueva queda protegida sin necesidad de
-agregarle nada.
+**Control de acceso** — Spring Security (`SecurityConfig`) protege todas las rutas
+y aplica los permisos por rol (ADMIN, MEDICO, RECEPCION). Las contraseñas se
+verifican con BCrypt. Sin sesión iniciada, cualquier pantalla redirige al login; un
+acceso no permitido termina en la página de error con el código 403.
 
 ---
 

@@ -14,8 +14,10 @@ import javax.persistence.Table;
 @Table(name = "usuarios")
 @NamedQueries({
     @NamedQuery(
-        name = "Usuario.login",
-        query = "SELECT u FROM Usuario u WHERE u.nombreUsuario = :usuario AND u.clave = :clave AND u.activo = true"
+        name = "Usuario.buscarPorNombreUsuario",
+        query = "SELECT u FROM Usuario u "
+              + "WHERE u.nombreUsuario = :usuario "
+              + "AND u.activo = true"
     )
 })
 public class Usuario implements Serializable {
@@ -45,45 +47,51 @@ public class Usuario implements Serializable {
     public Usuario() {
     }
 
-    public Long getIdUsuario() { 
-        return idUsuario; 
-    }
-    public void setIdUsuario(Long idUsuario) { 
-        this.idUsuario = idUsuario; 
+    public Long getIdUsuario() {
+        return idUsuario;
     }
 
-    public String getNombreUsuario() { 
-        return nombreUsuario; 
-    }
-    public void setNombreUsuario(String nombreUsuario) { 
-        this.nombreUsuario = nombreUsuario; 
+    public void setIdUsuario(Long idUsuario) {
+        this.idUsuario = idUsuario;
     }
 
-    public String getClave() { 
-        return clave; 
-    }
-    public void setClave(String clave) { 
-        this.clave = clave; 
+    public String getNombreUsuario() {
+        return nombreUsuario;
     }
 
-    public String getNombreCompleto() { 
-        return nombreCompleto; 
-    }
-    public void setNombreCompleto(String nombreCompleto) { 
-        this.nombreCompleto = nombreCompleto; 
+    public void setNombreUsuario(String nombreUsuario) {
+        this.nombreUsuario = nombreUsuario;
     }
 
-    public String getRol() { 
-        return rol; 
-    }
-    public void setRol(String rol) { 
-        this.rol = rol; 
+    public String getClave() {
+        return clave;
     }
 
-    public Boolean getActivo() { 
-        return activo; 
+    public void setClave(String clave) {
+        this.clave = clave;
     }
-    public void setActivo(Boolean activo) { 
-        this.activo = activo; 
+
+    public String getNombreCompleto() {
+        return nombreCompleto;
+    }
+
+    public void setNombreCompleto(String nombreCompleto) {
+        this.nombreCompleto = nombreCompleto;
+    }
+
+    public String getRol() {
+        return rol;
+    }
+
+    public void setRol(String rol) {
+        this.rol = rol;
+    }
+
+    public Boolean getActivo() {
+        return activo;
+    }
+
+    public void setActivo(Boolean activo) {
+        this.activo = activo;
     }
 }
