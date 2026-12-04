@@ -6,10 +6,56 @@
               version="2.2">
 
     <!--
-        Manejo centralizado de errores de las pantallas.
-        Toda excepcion que escape de un Managed Bean pasa por
-        ManejadorExcepciones, que la registra y lleva a /error.xhtml.
-        Los Managed Beans siguen declarandose con @ManagedBean.
+        Configuración de JSF.
+
+        Este archivo reúne dos cosas que se agregaron en la Fase 4 y que
+        no tienen relación entre sí. Conviven sin problema: JSF admite
+        los dos bloques y cada uno atiende algo distinto.
+    -->
+
+    <!--
+        ============================================================
+         1. El puente entre JSF y Spring   (tarea 1)
+        ============================================================
+
+        Las pantallas necesitan usar los componentes que administra
+        Spring, pero JSF no los conoce: cuando una vista escribe
+        #{citaServicio}, JSF busca únicamente entre sus propios Managed
+        Beans y no encuentra nada.
+
+        El resolvedor que se registra abajo agrega un paso más a esa
+        búsqueda: si JSF no encuentra el nombre entre los suyos, se lo
+        pregunta a Spring antes de darse por vencido.
+
+        Gracias a eso, un Managed Bean puede declarar:
+
+            @ManagedProperty("#{citaServicio}")
+            private CitaServicio citaServicio;
+
+        y recibir el componente ya construido, con su conexión a la
+        base puesta, en lugar de crearlo con "new". Eso es inyección de
+        dependencias: la clase declara qué necesita y alguien más se lo
+        entrega.
+
+        Una ventaja práctica de hacerlo así, y no guardando el objeto
+        en un campo fijo: JSF vuelve a inyectarlo cada vez que
+        reconstruye la vista, de modo que el bean no se queda con una
+        referencia vieja.
+    -->
+    <application>
+        <el-resolver>org.springframework.web.jsf.el.SpringBeanFacesELResolver</el-resolver>
+    </application>
+
+    <!--
+        ============================================================
+         2. Manejo centralizado de errores   (tarea 3)
+        ============================================================
+
+        Toda excepción que escape de un Managed Bean pasa por
+        ManejadorExcepciones, que la registra y lleva a /error.xhtml,
+        en lugar de mostrarle al usuario el rastro de la excepción.
+
+        Los Managed Beans siguen declarándose con @ManagedBean.
     -->
     <factory>
         <exception-handler-factory>sv.edu.udb.clinica.error.ManejadorExcepcionesFactory</exception-handler-factory>

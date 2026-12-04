@@ -13,6 +13,29 @@
     <!-- SPRING                                            -->
     <!-- ================================================= -->
 
+    <!--
+        La configuración de Spring no está en un XML sino en clases
+        anotadas con @Configuration. Por eso se le indica que use el
+        contexto de anotaciones y se le pasan los nombres de esas
+        clases.
+
+        Son dos, separadas por un espacio, y el orden no importa:
+
+          SpringConfig    la unidad de persistencia, el manejo de
+                          transacciones y el escaneo de repositorios y
+                          servicios                        (tarea 1)
+
+          SecurityConfig  la autenticación y los permisos por perfil
+                                                           (tarea 2)
+
+        Spring las lee a las dos y arma un solo contenedor con todo.
+        Si se nombrara una sola, los componentes de la otra no
+        existirían y la aplicación fallaría al arrancar.
+
+        El listener es el que pone todo esto en marcha al levantar la
+        aplicación, antes de que JSF o Jersey atiendan la primera
+        petición.
+    -->
     <context-param>
         <param-name>contextClass</param-name>
         <param-value>org.springframework.web.context.support.AnnotationConfigWebApplicationContext</param-value>
@@ -20,7 +43,10 @@
 
     <context-param>
         <param-name>contextConfigLocation</param-name>
-        <param-value>sv.edu.udb.clinica.config.SecurityConfig</param-value>
+        <param-value>
+            sv.edu.udb.clinica.config.SpringConfig
+            sv.edu.udb.clinica.config.SecurityConfig
+        </param-value>
     </context-param>
 
     <listener>
@@ -114,44 +140,25 @@
     <!-- ================================================= -->
 
     <servlet>
-
         <servlet-name>Jersey REST Service</servlet-name>
-
-        <servlet-class>
-            org.glassfish.jersey.servlet.ServletContainer
-        </servlet-class>
-
+        <servlet-class>org.glassfish.jersey.servlet.ServletContainer</servlet-class>
         <init-param>
-
             <!--
                 Jersey utiliza ApiApplication para registrar
                 explícitamente los recursos REST.
 
-                Esto evita depender del escaneo automático
-                de paquetes.
+                Esto evita depender del escaneo automático de paquetes,
+                que falla al arrancar con Java 21 (incidencia INC-31).
             -->
-
             <param-name>javax.ws.rs.Application</param-name>
-
-            <param-value>
-                sv.edu.udb.clinica.api.ApiApplication
-            </param-value>
-
+            <param-value>sv.edu.udb.clinica.api.ApiApplication</param-value>
         </init-param>
-
         <load-on-startup>1</load-on-startup>
-
     </servlet>
 
-
     <servlet-mapping>
-
-        <servlet-name>
-            Jersey REST Service
-        </servlet-name>
-
+        <servlet-name>Jersey REST Service</servlet-name>
         <url-pattern>/api/*</url-pattern>
-
     </servlet-mapping>
 
 
@@ -160,11 +167,7 @@
     <!-- ================================================= -->
 
     <welcome-file-list>
-
-        <welcome-file>
-            index.xhtml
-        </welcome-file>
-
+        <welcome-file>index.xhtml</welcome-file>
     </welcome-file-list>
 
 
@@ -208,12 +211,7 @@
     <!-- ================================================= -->
 
     <session-config>
-
-        <session-timeout>
-            30
-        </session-timeout>
-
+        <session-timeout>30</session-timeout>
     </session-config>
-
 
 </web-app>

@@ -6,24 +6,37 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.PostConstruct;
+import javax.faces.application.FacesMessage;
 import javax.faces.bean.ManagedBean;
+import javax.faces.bean.ManagedProperty;
 import javax.faces.bean.ViewScoped;
-import sv.edu.udb.clinica.error.Mensajes;
-import sv.edu.udb.clinica.dao.CitaDAO;
+import javax.faces.context.FacesContext;
 import sv.edu.udb.clinica.dao.MedicoDAO;
 import sv.edu.udb.clinica.modelo.Cita;
 import sv.edu.udb.clinica.modelo.EstadoCita;
 import sv.edu.udb.clinica.modelo.Medico;
+import sv.edu.udb.clinica.servicio.CitaServicio;
+import sv.edu.udb.clinica.servicio.ServicioExcepcion;
 
 /**
  * Controlador de la agenda diaria del medico (HU-14).
  *
  * Responde a una sola pregunta: que citas tiene este medico este dia.
- * La consulta ya existia en CitaDAO desde la Fase 2; lo unico que
- * faltaba era la pantalla que la invoca.
  *
  * Al abrir, muestra la agenda de hoy del primer medico de la lista,
  * de modo que el usuario vea algo util sin tener que elegir nada.
+ *
+ * ===================================================================
+ *  Que cambio en la Fase 4
+ * ===================================================================
+ *
+ * Antes esta pantalla le hablaba directamente al DAO y comprobaba por
+ * su cuenta que hubiera un medico y una fecha seleccionados. Ahora se
+ * lo pide a CitaServicio, que es quien decide si la peticion tiene
+ * sentido y responde con un mensaje redactado cuando no lo tiene.
+ *
+ * La pantalla quedo reducida a lo que le corresponde: recoger lo que
+ * el usuario elige, pedir los datos y mostrarlos.
  */
 @ManagedBean(name = "agendaBean")
 @ViewScoped
@@ -34,7 +47,18 @@ public class AgendaBean implements Serializable {
     private static final DateTimeFormatter FORMATO_FECHA =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    private final CitaDAO citaDAO = new CitaDAO();
+    /**
+     * La capa de servicio, inyectada por Spring a traves del puente
+     * que se registro en el faces-config.xml.
+     */
+    @ManagedProperty("#{citaServicio}")
+    private CitaServicio citaServicio;
+
+    /**
+     * Solo sirve para llenar el desplegable de medicos. Sigue
+     * construyendose a mano porque ese modulo todavia no se migro a
+     * Spring.
+     */
     private final MedicoDAO medicoDAO = new MedicoDAO();
 
     private List<Medico> medicos = new ArrayList<>();
@@ -45,36 +69,21 @@ public class AgendaBean implements Serializable {
 
     @PostConstruct
     public void init() {
-        try {
-            medicos = medicoDAO.listarMedicos();
+        medicos = medicoDAO.listarMedicos();
 
-            if (!medicos.isEmpty()) {
-                idMedicoSeleccionado = medicos.get(0).getIdMedico();
-                buscar();
-            }
-        } catch (RuntimeException ex) {
-            Mensajes.errorInesperado("No se pudieron cargar los medicos", ex);
+        if (!medicos.isEmpty()) {
+            idMedicoSeleccionado = medicos.get(0).getIdMedico();
+            buscar();
         }
     }
 
     /** Carga la agenda del medico y la fecha seleccionados. */
     public void buscar() {
-        if (idMedicoSeleccionado == null) {
-            Mensajes.error("Debe seleccionar un medico.");
-            agenda = new ArrayList<>();
-            return;
-        }
-        if (fecha == null) {
-            Mensajes.error("Debe indicar la fecha.");
-            agenda = new ArrayList<>();
-            return;
-        }
-
         try {
-            agenda = citaDAO.agendaDelDia(idMedicoSeleccionado, fecha);
-        } catch (RuntimeException ex) {
+            agenda = citaServicio.agendaDelDia(idMedicoSeleccionado, fecha);
+        } catch (ServicioExcepcion ex) {
             agenda = new ArrayList<>();
-            Mensajes.errorInesperado("No se pudo cargar la agenda", ex);
+            error(ex.getMessage());
         }
     }
 
@@ -158,7 +167,19 @@ public class AgendaBean implements Serializable {
         }
     }
 
+    // ==================== Mensajes ====================
+
+    private void error(String mensaje) {
+        FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Atención", mensaje));
+    }
+
     // ==================== Accesores ====================
+
+    /** Lo usa JSF para inyectar la capa de servicio. */
+    public void setCitaServicio(CitaServicio citaServicio) {
+        this.citaServicio = citaServicio;
+    }
 
     public List<Medico> getMedicos() {
         return medicos;
